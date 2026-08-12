@@ -9,41 +9,44 @@
 
 /** Includes ---------------------------------------------------------------- */
 #include <LCD.h>
-#include "global.h"						// Definición de delay_ms, entre otros.
+#include <global.h>						// Definición de delay_ms, entre otros.
 
 
 /** Local Defines: Port and pin definition for 4-bit mode ---------------------------------- */
 
-#define	USE_RW				0			// 0: no se utiliza R/W - 1: Se utiliza R/W
+#define	USE_RW				1			// 0: no se utiliza R/W - 1: Se utiliza R/W
+
+#define LCD_RCC_GPIO_BACKLIGHT RCC_AHB1Periph_GPIOD
+
 
 //--------- CONTROL PINs (RS, RW, EN) ------------
-#define LCD_RCC_GPIO_CONTROL RCC_AHB1Periph_GPIOA
+#define LCD_RCC_GPIO_CONTROL RCC_AHB1Periph_GPIOE
 
-#define LCD_GPIO_RS			GPIO?
-#define LCD_GPIO_EN			GPIO?
+#define LCD_GPIO_RS			GPIOE
+#define LCD_GPIO_EN			GPIOE
 
-#define LCD_PIN_RS			GPIO_Pin_?
-#define LCD_PIN_EN			GPIO_Pin_?
+#define LCD_PIN_RS			GPIO_Pin_1
+#define LCD_PIN_EN			GPIO_Pin_3
 
 #if (USE_RW == 1)
 
-#define LCD_GPIO_RW			GPIO?		// Si no se usa (lo mas ocmun)
-#define LCD_PIN_RW			GPIO_Pin_?
+#define LCD_GPIO_RW			GPIOE		// Si no se usa (lo mas ocmun)
+#define LCD_PIN_RW			GPIO_Pin_2
 
 #endif
 
 //--------- DATA PINs (D4~D7) ------------
-#define LCD_RCC_GPIO_DATA	(RCC_AHB1Periph_GPIO?)
+#define LCD_RCC_GPIO_DATA RCC_AHB1Periph_GPIOE | RCC_AHB1Periph_GPIOC
 
-#define LCD_GPIO_D4			GPIO?
-#define LCD_GPIO_D5			GPIO?
-#define LCD_GPIO_D6			GPIO?
-#define LCD_GPIO_D7			GPIO?
+#define LCD_GPIO_D4			GPIOE
+#define LCD_GPIO_D5			GPIOE
+#define LCD_GPIO_D6			GPIOE
+#define LCD_GPIO_D7			GPIOC
 
-#define LCD_PIN_D4			GPIO_Pin_?		// 4-bit mode LSB
-#define LCD_PIN_D5			GPIO_Pin_?
-#define LCD_PIN_D6			GPIO_Pin_?
-#define LCD_PIN_D7			GPIO_Pin_?		// 4-bit mode MSB
+#define LCD_PIN_D4			GPIO_Pin_4		// 4-bit mode LSB
+#define LCD_PIN_D5			GPIO_Pin_5
+#define LCD_PIN_D6			GPIO_Pin_6
+#define LCD_PIN_D7			GPIO_Pin_13		// 4-bit mode MSB
 
 
 /** Private function prototypes --------------------------------------------- */
@@ -83,6 +86,15 @@ void LCD_init(void)
 
 	RCC_AHB1PeriphClockCmd(LCD_RCC_GPIO_CONTROL, ENABLE);	// GPIO clock for control and data lines
 	RCC_AHB1PeriphClockCmd(LCD_RCC_GPIO_DATA, ENABLE);
+	RCC_AHB1PeriphClockCmd(LCD_RCC_GPIO_BACKLIGHT, ENABLE);	// Clock para el BLACKLIGHT
+
+
+	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_8;
+	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;
+	GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
+	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_2MHz;
+	GPIO_Init(GPIOD, &GPIO_InitStruct);
+
 
 	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;				// Configure I/O for control lines as output
 	GPIO_InitStruct.GPIO_OType = GPIO_OType_OD;
@@ -110,6 +122,8 @@ void LCD_init(void)
 
 	GPIO_InitStruct.GPIO_Pin = LCD_PIN_D7;
 	GPIO_Init(LCD_GPIO_D7, &GPIO_InitStruct);
+
+	GPIO_SetBits(GPIOD, GPIO_Pin_8);
 
 	GPIO_ResetBits(LCD_GPIO_RS, LCD_PIN_RS);
 	GPIO_ResetBits(LCD_GPIO_EN, LCD_PIN_EN);
