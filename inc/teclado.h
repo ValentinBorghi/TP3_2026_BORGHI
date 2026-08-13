@@ -43,10 +43,10 @@ typedef struct {
 #define TCL_GPIO_C4			GPIOA
 #define TCL_PIN_C4			GPIO_Pin_0
 
-/* Prototipos de funciones */
+
 void TECLADO_Init(void);
 char TECLADO_Leer(void);
 char TECLADO_FMS(void);
 
 
-#endif
+#endif /* TECLADO_H_ */

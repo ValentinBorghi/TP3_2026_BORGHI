@@ -24,18 +24,13 @@ int main(void)
 
 	    LCD_init();
 	    TECLADO_Init();
+	    MENU_Init();
 
-	    uint32_t contador_pulsos = 0;
+	    char tecla;
 
-	        while (1) {
-	            char tecla = TECLADO_FMS();
-	            if (tecla != '\0') {
-	                contador_pulsos++;
-	                char buf[LCD_COLUMNAS];
-	                sprintf(buf, "Tecla:%c Cnt:%lu", tecla, contador_pulsos);
-	                LCD_gotoxy(0, 0);
-	                LCD_puts(buf);
-	            }
-	        }
+	    while (1) {
+	    	tecla = TECLADO_FMS();
+	        MENU_FMS(tecla);
+	    }
 
 }
