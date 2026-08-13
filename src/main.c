@@ -21,25 +21,21 @@ int main(void)
 	    SystemInit();
 	    SystemCoreClockUpdate();
 	    SysTick_Config(SystemCoreClock/1000);
-	    // 2. Inicialización de Módulos
+
 	    LCD_init();
 	    TECLADO_Init();
-	    MENU_Init(); 		// Arranca el menú y dibuja la pantalla principal
 
-	    char tecla_actual;
+	    uint32_t contador_pulsos = 0;
 
-	    // 3. Bucle Principal No Bloqueante
-	    while(1) {
-
-	    // El teclado revisa sus tiempos (20ms debounce) y devuelve la tecla
-	    tecla_actual = TECLADO_FMS();
-
-	    // El menú evalúa la tecla y gestiona la pantalla/backlight
-	    MENU_FMS(tecla_actual);
-
-	    // Se encarga de incrementar Segundos_Globales cada 1000ms
-	    Update_Segundos();
+	        while (1) {
+	            char tecla = TECLADO_FMS();
+	            if (tecla != '\0') {
+	                contador_pulsos++;
+	                char buf[LCD_COLUMNAS];
+	                sprintf(buf, "Tecla:%c Cnt:%lu", tecla, contador_pulsos);
+	                LCD_gotoxy(0, 0);
+	                LCD_puts(buf);
+	            }
 	        }
-	    return 0;
 
 }

@@ -1,7 +1,6 @@
 #ifndef __TECLADO_H
 #define __TECLADO_H
 
-#include "stm32f4xx.h"
 #include "global.h"
 
 typedef enum {

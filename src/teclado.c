@@ -3,7 +3,7 @@
 
 // Variables de estado privadas
 static EstadoTeclado_t estadoActual = ESTADO_INIT;
-static char teclaDetectada = 0;
+char teclaDetectada = 0;
 static uint32_t baseTiempo;
 
 
@@ -35,10 +35,11 @@ static const char mapaTeclas[4][4] = {
 
 // Inicializacion del Teclado
 void TECLADO_Init(void) {
-    GPIO_InitTypeDef GPIO_InitStructure;
 
     // Habilitar Relojes de los Puertos
     RCC_AHB1PeriphClockCmd(TCL_RCC_GPIO_FILAS | TCL_RCC_GPIO_COLUMNAS , ENABLE);
+
+    GPIO_InitTypeDef GPIO_InitStructure;
 
     // Configurar Filas como Salidas
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_OUT;
@@ -49,12 +50,12 @@ void TECLADO_Init(void) {
     for (int i = 0; i < 4; i++) {
         GPIO_InitStructure.GPIO_Pin = filas[i].pin;
         GPIO_Init(filas[i].port, &GPIO_InitStructure);
-        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
+        GPIO_SetBits(filas[i].port, filas[i].pin);
     }
 
     // Configurar Columnas como Entradas
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IN;
-    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_DOWN;
+    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;
 
     for (int j = 0; j < 4; j++) {
         GPIO_InitStructure.GPIO_Pin = columnas[j].pin;
@@ -64,28 +65,28 @@ void TECLADO_Init(void) {
 
 // Barrido del teclado
 char TECLADO_Leer(void) {
-	for (int k = 0; k < 4; k++) {
-	        GPIO_WriteBit(filas[k].port, filas[k].pin, Bit_RESET);
-	}
 
-	for (int i = 0; i < 4; i++) {
-        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_SET);
-        for (int j = 0; j < 4; j++) {
-            if (GPIO_ReadInputDataBit(columnas[j].port, columnas[j].pin) == Bit_SET) {
-            	GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
-                return mapaTeclas[i][j];
-            }
-        }
-        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
-    }
-    return 0;
+	for (int k = 0; k < 4; k++) {
+
+		GPIO_ResetBits(filas[k].port, filas[k].pin);
+
+	    for (int i = 0; i < 4; i++){
+	        if (GPIO_ReadInputDataBit(columnas[i].port, columnas[i].pin) == 0) {
+	        	GPIO_SetBits(filas[k].port, filas[k].pin);
+	        	return mapaTeclas[k][i];
+	        }
+	    }
+	    GPIO_SetBits(filas[k].port, filas[k].pin);
+	}
+	return '\0';
 }
+
 
 // FSM del teclado
 char TECLADO_FMS(void) {
 
 	static char teclaActual = '\0';
-	static char teclaRetorno = '\0';
+	char teclaRetorno = '\0';
 
     switch (estadoActual) {
         case ESTADO_INIT:
@@ -94,20 +95,22 @@ char TECLADO_FMS(void) {
 
         case ESTADO_DETECCION:{
             teclaDetectada = TECLADO_Leer();
-            if (teclaDetectada != 0){
-            estadoActual = ESTADO_DEBOUNCE;
-            baseTiempo = Get_Systick();
+            if (teclaDetectada != '\0'){
+            	estadoActual = ESTADO_DEBOUNCE;
+            	baseTiempo = Get_Systick();
             }
             break;
         }
 
-        case ESTADO_DEBOUNCE:
+        case ESTADO_DEBOUNCE:{
         	if (Get_Systick() - baseTiempo > 20){
         		estadoActual = ESTADO_CONFIRMACION;
         		}
             break;
+        }
 
-        case ESTADO_CONFIRMACION:
+        case ESTADO_CONFIRMACION:{
+        	teclaActual = TECLADO_Leer();
         	if (teclaActual == teclaDetectada){
                 teclaRetorno = teclaDetectada;
                 estadoActual = ESTADO_ESPERO_LIBERACION;
@@ -115,13 +118,15 @@ char TECLADO_FMS(void) {
         	else{
         		estadoActual = ESTADO_INIT;
         	}
-                break;
+            break;
+        }
 
-        case ESTADO_ESPERO_LIBERACION:
-            if (TECLADO_Leer() == 0) {
+        case ESTADO_ESPERO_LIBERACION:{
+            if (TECLADO_Leer() == '\0') {
                 estadoActual = ESTADO_DETECCION;
             }
             break;
+        }
     }
     return teclaRetorno;
 }
