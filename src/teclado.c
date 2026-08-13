@@ -32,24 +32,6 @@ static const char mapaTeclas[4][4] = {
     {'*', '0', '#', 'D'}
 };
 
-// Barrido del teclado
-static char TECLADO_Leer(void) {
-	for (int k = 0; k < 4; k++) {
-	        GPIO_WriteBit(filas[k].port, filas[k].pin, Bit_RESET);
-	}
-
-	for (int i = 0; i < 4; i++) {
-        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_SET);
-        for (int j = 0; j < 4; j++) {
-            if (GPIO_ReadInputDataBit(columnas[j].port, columnas[j].pin) == Bit_SET) {
-            	GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
-                return mapaTeclas[i][j];
-            }
-        }
-        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
-    }
-    return 0;
-}
 
 // Inicializacion del Teclado
 void TECLADO_Init(void) {
@@ -80,32 +62,27 @@ void TECLADO_Init(void) {
     }
 }
 
-
-//Lectura del teclado
+// Barrido del teclado
 char TECLADO_Leer(void) {
+	for (int k = 0; k < 4; k++) {
+	        GPIO_WriteBit(filas[k].port, filas[k].pin, Bit_RESET);
+	}
 
-    for (int f = 0; f < 4; f++) {
-
-        // Ponemos la fila actual en BAJO (0V)
-
-        GPIO_ResetBits(filas[f].port, filas[f].pin);
-
-        for (int c = 0; c < 4; c++) {
-
-            // Si la columna lee 0, se presionó esa tecla
-
-            if (GPIO_ReadInputDataBit(columnas[c].port, columnas[c].pin) == 0) {
-                GPIO_SetBits(filas[f].port, filas[f].pin); // Restaurar fila
-                return mapaTeclas[f][c];
+	for (int i = 0; i < 4; i++) {
+        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_SET);
+        for (int j = 0; j < 4; j++) {
+            if (GPIO_ReadInputDataBit(columnas[j].port, columnas[j].pin) == Bit_SET) {
+            	GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
+                return mapaTeclas[i][j];
             }
         }
-        GPIO_SetBits(filas[f].port, filas[f].pin); // Restaurar fila
+        GPIO_WriteBit(filas[i].port, filas[i].pin, Bit_RESET);
     }
-    return '\0';
+    return 0;
 }
 
 // FSM del teclado
-void TECLADO_FMS(void) {
+char TECLADO_FMS(void) {
 
 	static char teclaActual = '\0';
 	static char teclaRetorno = '\0';
@@ -146,4 +123,5 @@ void TECLADO_FMS(void) {
             }
             break;
     }
+    return teclaRetorno;
 }

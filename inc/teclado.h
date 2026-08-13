@@ -46,6 +46,8 @@ typedef struct {
 
 /* Prototipos de funciones */
 void TECLADO_Init(void);
-void TECLADO_FMS(void);
+char TECLADO_Leer(void);
+char TECLADO_FMS(void);
+
 
 #endif

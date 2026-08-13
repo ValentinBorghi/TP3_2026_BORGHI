@@ -11,6 +11,11 @@
 #include <string.h>
 #include <stdio.h>
 
+#define TCL_RCC_GPIO_BLACKLIGHT 	RCC_AHB1Periph_GPIOD
+#define TCL_GPIO_BLACKLIGHT			GPIOD
+#define TCL_PIN_BLACKLIGHT			GPIO_Pin_8
+
+
 // 3. Prototipos de temporización
 void delay_ms(uint32_t ms);
 void delay_us(uint32_t us);
