@@ -15,7 +15,7 @@ extern "C" {
 #define _IZQ							1
 
 /** Display size ------------------------------------------------------------ */
-#define LCD_LINES						4		// Configuro display, 2 o 4 lineas?
+#define LCD_LINES						2		// Configuro display, 2 o 4 lineas?
 
 #if	(LCD_LINES == 2)
 #define LCD_START_LINE_1				0x00

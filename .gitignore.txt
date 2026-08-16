@@ -1,0 +1,17 @@
+# Archivos de compilación y binarios
+Release/
+*.o
+*.elf
+*.bin
+*.hex
+*.d
+*.su
+
+# Archivos temporales de sistema
+.DS_Store
+Thumbs.db
+
+# Ignorar el contenido de Debug salvo los archivos .cfg de OpenOCD
+Debug/*
+!Debug/*.cfg
+!*.cfg

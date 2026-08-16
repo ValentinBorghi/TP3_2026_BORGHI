@@ -22,15 +22,21 @@ int main(void)
 	    SystemCoreClockUpdate();
 	    SysTick_Config(SystemCoreClock/1000);
 
-	    LCD_init();
+	    delay_ms(2000);
+
 	    TECLADO_Init();
 	    MENU_Init();
+	    LCD_Init();
+	    LCD_clrscr();
 
 	    char tecla;
+
 
 	    while (1) {
 	    	tecla = TECLADO_FMS();
 	        MENU_FMS(tecla);
-	    }
 
+
+	   }
 }
+
