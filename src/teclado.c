@@ -1,14 +1,31 @@
 #include "teclado.h"
 
 
-// Variables de estado privadas
+//Estructuca de configuracion de pines, invisble para main.c
+typedef struct {
+	GPIO_TypeDef* port;
+	uint16_t pin;
+} GPIO_Config;
+
+
+// Estructura de estados, invisible al main.c.
+typedef enum {
+    ESTADO_INIT,
+    ESTADO_DETECCION,
+    ESTADO_DEBOUNCE,
+    ESTADO_CONFIRMACION,
+    ESTADO_ESPERO_LIBERACION
+} EstadoTeclado_t;
+
+
+// Variables estaticos del modulo.
 static EstadoTeclado_t estadoActual = ESTADO_INIT;
 char teclaDetectada = 0;
 static uint32_t baseTiempo;
 
 
 
-// Arreglo de Filas
+// Arreglo de filas.
 static GPIO_Config filas[4] = {
     {TCL_GPIO_F1, TCL_PIN_F1},
     {TCL_GPIO_F2, TCL_PIN_F2},
@@ -16,7 +33,7 @@ static GPIO_Config filas[4] = {
     {TCL_GPIO_F4, TCL_PIN_F4}
 };
 
-// Arreglo de Columnas
+// Arreglo de columnas.
 static GPIO_Config columnas[4] = {
     {TCL_GPIO_C1, TCL_PIN_C1},
     {TCL_GPIO_C2, TCL_PIN_C2},
@@ -24,7 +41,7 @@ static GPIO_Config columnas[4] = {
     {TCL_GPIO_C4, TCL_PIN_C4}
 };
 
-
+// Areglo para mapear el teclado.
 static const char mapaTeclas[4][4] = {
     {'1', '2', '3', 'A'},
     {'4', '5', '6', 'B'},
@@ -68,7 +85,7 @@ char TECLADO_Leer(void) {
 
 	for (int k = 0; k < 4; k++) {
 
-		GPIO_ResetBits(filas[k].port, filas[k].pin);
+		GPIO_ResetBits(filas[k].port, filas[k].pin);  //Seteamos todas las filas a 0.
 
 	    for (int i = 0; i < 4; i++){
 	        if (GPIO_ReadInputDataBit(columnas[i].port, columnas[i].pin) == 0) {
@@ -76,7 +93,7 @@ char TECLADO_Leer(void) {
 	        	return mapaTeclas[k][i];
 	        }
 	    }
-	    GPIO_SetBits(filas[k].port, filas[k].pin);
+	    GPIO_SetBits(filas[k].port, filas[k].pin);  //Seteamos todas las filas a 1.
 	}
 	return '\0';
 }
@@ -103,7 +120,7 @@ char TECLADO_FMS(void) {
         }
 
         case ESTADO_DEBOUNCE:{
-        	if (Get_Systick() - baseTiempo > 20){
+        	if (Get_Systick() - baseTiempo > 20){  //Delay bloqueante por Systick.
         		estadoActual = ESTADO_CONFIRMACION;
         		}
             break;

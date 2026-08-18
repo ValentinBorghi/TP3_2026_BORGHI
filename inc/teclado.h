@@ -3,19 +3,7 @@
 
 #include "global.h"
 
-typedef enum {
-    ESTADO_INIT,
-    ESTADO_DETECCION,
-    ESTADO_DEBOUNCE,
-    ESTADO_CONFIRMACION,
-    ESTADO_ESPERO_LIBERACION
-} EstadoTeclado_t;
-
-typedef struct {
-	GPIO_TypeDef* port;
-	uint16_t pin;
-} GPIO_Config;
-
+//Definicion de pines, puertos y CLK.
 #define TCL_RCC_GPIO_FILAS 		RCC_AHB1Periph_GPIOE
 #define TCL_RCC_GPIO_COLUMNAS 	RCC_AHB1Periph_GPIOC | RCC_AHB1Periph_GPIOA
 
@@ -43,7 +31,7 @@ typedef struct {
 #define TCL_GPIO_C4			GPIOA
 #define TCL_PIN_C4			GPIO_Pin_0
 
-
+//Declaracion de funciones.
 void TECLADO_Init(void);
 char TECLADO_Leer(void);
 char TECLADO_FMS(void);

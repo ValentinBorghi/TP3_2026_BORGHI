@@ -5,25 +5,18 @@
 #include "global.h"
 #include "LCD.h"
 
+// Definiciones de puertos, pines y CLK para el blacklight.
 #define LCD_RCC_GPIO_BLACKLIGHT 	RCC_AHB1Periph_GPIOD
 #define LCD_GPIO_BLACKLIGHT			GPIOD
 #define LCD_PIN_BLACKLIGHT			GPIO_Pin_8
 
+// Varibales para la funcion graficar. Adaptable a la cantidad de lineas, filas y opcioes.
 #define NUM_OP		5
 #define LCD_COLUMNAS 20
 #define LCD_FILAS 4
 
 
-// Definimos los estados del menú
-typedef enum {
-    MENU_MAIN,
-    SUB_MENU_TECLA,
-    SUB_MENU_BACKLIGHT,
-    SUB_MENU_CONTADOR,
-    SUB_MENU_DTO_ALUMNO,
-    SUB_MENU_DTO_MATERIA
-} MenuEstado;
-
+// Declaracion de funiciones.
 void MENU_Init(void);
 
 void MENU_FMS(char teclaActual);
